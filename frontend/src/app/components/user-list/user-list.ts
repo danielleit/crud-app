@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
@@ -11,11 +11,15 @@ import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
+import { ViewChild } from '@angular/core';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+import { FormsModule } from '@angular/forms';
 import { UserService } from '../../services/user.service';
 import { User } from '../../models/user.model';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';  
-import { UserForm } from '../user-form/user-form';  
+import { UserForm } from '../user-form/user-form'; 
 
 @Component({
   selector: 'app-user-list',
@@ -23,6 +27,7 @@ import { UserForm } from '../user-form/user-form';
   imports: [
     CommonModule,
     RouterModule,
+    FormsModule,
     MatTableModule,
     MatButtonModule,
     MatIconModule,
@@ -32,34 +37,57 @@ import { UserForm } from '../user-form/user-form';
     MatCardModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatPaginatorModule,
+    MatSortModule
   ],
   templateUrl: './user-list.html',
   styleUrls: ['./user-list.css']
 })
-
-export class UserList { 
+export class UserList implements OnInit, AfterViewInit { 
   displayedColumns: string[] = ['id', 'name', 'email', 'phone', 'created_at', 'actions'];
-  dataSource: User[] = [];
+  allUsers: User[] = []; // 👈 nova lista com todos os usuários
+  filteredUsers: User[] = [];
+  dataSource = new MatTableDataSource<User>();
   loading = false;
-  searchTerm: string = '';
+
+  searchTerm = '';
+  startDate: string = '';
+  endDate: string = '';
+
+  @ViewChild('paginator') paginator!: MatPaginator;
+  @ViewChild(MatSort) sort!: MatSort;
 
   constructor(
     private userService: UserService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.loadUsers();
+  }
+
+  ngAfterViewInit(): void {
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
   }
 
   loadUsers(): void {
     this.loading = true;
     this.userService.getUsers().subscribe({
       next: (users) => {
-        this.dataSource = users;
+        this.allUsers = users;        // 👈 salva lista completa
+        this.filteredUsers = [...users]; 
+        this.dataSource.data = [...users];
+
         this.loading = false;
+
+        // garante ligação do paginator e sort
+        setTimeout(() => {
+          if (this.paginator) this.dataSource.paginator = this.paginator;
+          if (this.sort) this.dataSource.sort = this.sort;
+        });
       },
       error: (error) => {
         console.error('Erro ao carregar usuários:', error);
@@ -69,28 +97,64 @@ export class UserList {
     });
   }
 
-  openUserForm(user?: User): void {
-    const dialogRef = this.dialog.open(UserForm, { 
-      width: '500px',
-      data: user || null
+  applyFilter(event: Event): void {
+    this.searchTerm = (event.target as HTMLInputElement).value.trim().toLowerCase();
+    this.applyFilterLogic();
+  }
+
+  applyDateFilter(): void {
+    this.applyFilterLogic();
+  }
+
+  applyFilterLogic(): void {
+    const filteredData = this.allUsers.filter(user => {
+      const searchTerm = this.searchTerm.toLowerCase();
+      const matchesSearch =
+        user.name.toLowerCase().includes(searchTerm) ||
+        user.email.toLowerCase().includes(searchTerm) ||
+        (user.phone && user.phone.includes(searchTerm));
+
+      const userDate = new Date(user.created_at!);
+      const start = this.startDate ? new Date(this.startDate + 'T00:00:00') : null;
+      const end = this.endDate ? new Date(this.endDate + 'T23:59:59') : null;
+
+      let matchesDate = true;
+      if (start) matchesDate = matchesDate && userDate >= start;
+      if (end) matchesDate = matchesDate && userDate <= end;
+
+      return matchesSearch && matchesDate;
     });
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.loadUsers();
-      }
+    this.filteredUsers = filteredData;
+    this.dataSource.data = filteredData;
+
+    if (this.paginator) {
+      this.dataSource.paginator = this.paginator;
+      this.dataSource.paginator.firstPage();
+    }
+    if (this.sort) {
+      this.dataSource.sort = this.sort;
+    }
+  }
+
+  openUserForm(user?: User): void {
+    const dialogRef = this.dialog.open(UserForm, { 
+      width: '500px', 
+      data: user || null 
+    });
+    dialogRef.afterClosed().subscribe(result => { 
+      if (result) this.loadUsers(); 
     });
   }
 
   deleteUser(user: User): void {
     const dialogRef = this.dialog.open(ConfirmDialog, {
       width: '350px',
-      data: {
-        title: 'Confirmar Exclusão',
-        message: `Tem certeza que deseja excluir o usuário ${user.name}?`
+      data: { 
+        title: 'Confirmar Exclusão', 
+        message: `Deseja excluir o usuário ${user.name}?` 
       }
     });
-
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         this.userService.deleteUser(user.id!).subscribe({
@@ -99,33 +163,12 @@ export class UserList {
             this.loadUsers();
           },
           error: (error) => {
-            console.error('Erro ao excluir usuário:', error);
+            console.error(error);
             this.snackBar.open('Erro ao excluir usuário', 'Fechar', { duration: 3000 });
           }
         });
       }
     });
-  }
-
-  applyFilter(event: Event): void {
-    const filterValue = (event.target as HTMLInputElement).value.toLowerCase();
-    this.searchTerm = filterValue;
-  }
-
-  get filteredUsers(): User[] {
-    if (!this.searchTerm) {
-      return this.dataSource;
-    }
-    return this.dataSource.filter(user => 
-      user.name.toLowerCase().includes(this.searchTerm) ||
-      user.email.toLowerCase().includes(this.searchTerm) ||
-      user.phone.includes(this.searchTerm)
-    );
-  }
-
-  // Adicionar para o template acessar os dados filtrados
-  get usersToDisplay(): User[] {
-    return this.filteredUsers;
   }
 
   formatDate(dateString: string): string {
