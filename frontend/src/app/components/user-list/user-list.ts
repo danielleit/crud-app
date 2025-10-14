@@ -46,7 +46,7 @@ import { UserForm } from '../user-form/user-form';
 })
 export class UserList implements OnInit, AfterViewInit { 
   displayedColumns: string[] = ['id', 'name', 'email', 'phone', 'created_at', 'actions'];
-  allUsers: User[] = []; // 👈 nova lista com todos os usuários
+  allUsers: User[] = []; // nova lista com todos os usuários
   filteredUsers: User[] = [];
   dataSource = new MatTableDataSource<User>();
   loading = false;
@@ -77,7 +77,7 @@ export class UserList implements OnInit, AfterViewInit {
     this.loading = true;
     this.userService.getUsers().subscribe({
       next: (users) => {
-        this.allUsers = users;        // 👈 salva lista completa
+        this.allUsers = users;        // salva lista completa
         this.filteredUsers = [...users]; 
         this.dataSource.data = [...users];
 
