@@ -107,7 +107,7 @@ export class UserList implements OnInit, AfterViewInit {
   }
 
   applyFilterLogic(): void {
-    const filteredData = this.allUsers.filter(user => { // 👈 usa a lista completa
+    const filteredData = this.allUsers.filter(user => {
       const searchTerm = this.searchTerm.toLowerCase();
       const matchesSearch =
         user.name.toLowerCase().includes(searchTerm) ||
@@ -115,16 +115,12 @@ export class UserList implements OnInit, AfterViewInit {
         (user.phone && user.phone.includes(searchTerm));
 
       const userDate = new Date(user.created_at!);
-      const start = this.startDate ? new Date(this.startDate) : null;
-      const end = this.endDate ? new Date(this.endDate) : null;
+      const start = this.startDate ? new Date(this.startDate + 'T00:00:00') : null;
+      const end = this.endDate ? new Date(this.endDate + 'T23:59:59') : null;
 
       let matchesDate = true;
       if (start) matchesDate = matchesDate && userDate >= start;
-      if (end) {
-        const endOfDay = new Date(end);
-        endOfDay.setHours(23, 59, 59, 999);
-        matchesDate = matchesDate && userDate <= endOfDay;
-      }
+      if (end) matchesDate = matchesDate && userDate <= end;
 
       return matchesSearch && matchesDate;
     });
@@ -132,7 +128,6 @@ export class UserList implements OnInit, AfterViewInit {
     this.filteredUsers = filteredData;
     this.dataSource.data = filteredData;
 
-    // mantém paginação funcional
     if (this.paginator) {
       this.dataSource.paginator = this.paginator;
       this.dataSource.paginator.firstPage();
