@@ -6,8 +6,19 @@ use Illuminate\Database\Seeder;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Seeder responsável por popular a tabela "users" com dados iniciais.
+ *
+ * É executado automaticamente com:
+ * php artisan db:seed --class=UserSeeder
+ */
 class UserSeeder extends Seeder
 {
+    /**
+     * Executa a inserção dos registros de exemplo.
+     *
+     * Cria 25 usuários com nome, email e telefone se não houver nenhum usuário cadastrado no banco.
+     */
     public function run(): void
     {
         if (User::count() == 0) {

@@ -1,11 +1,13 @@
+<!-- Título do diálogo, que muda dependendo se estamos criando ou editando um usuário -->
 <h2 mat-dialog-title>
   {{ isEdit ? 'Editar Usuário' : 'Novo Usuário' }}
 </h2>
 
 <mat-dialog-content>
+  <!-- Formulário para criar ou editar um usuário -->
   <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
     <div class="form-fields">
-      <!-- Nome -->
+      <!-- Campo para o nome -->
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Nome</mat-label>
         <input matInput formControlName="name" placeholder="Digite o nome">
@@ -20,7 +22,7 @@
         </mat-error>
       </mat-form-field>
 
-      <!-- Email -->
+      <!-- Campo para o email -->
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Email</mat-label>
         <input matInput formControlName="email" placeholder="Digite o email">
@@ -32,7 +34,7 @@
         </mat-error>
       </mat-form-field>
 
-      <!-- Telefone -->
+      <!-- Campo para o telefone -->
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Telefone</mat-label>
         <input matInput formControlName="phone" placeholder="Digite o telefone">
@@ -48,9 +50,11 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
+  <!-- Botão de cancelamento -->
   <button mat-button type="button" (click)="onCancel()" [disabled]="loading">
     Cancelar
   </button>
+  <!-- Botão de submissão (Criar ou Atualizar) -->
   <button 
     mat-raised-button 
     color="primary" 
@@ -59,7 +63,7 @@
     [disabled]="userForm.invalid || loading">
     
     <span *ngIf="loading">
-      <mat-spinner diameter="20"></mat-spinner>
+      <mat-spinner diameter="20"></mat-spinner>  <!-- Indicador de carregamento -->
     </span>
     
     <span *ngIf="!loading">

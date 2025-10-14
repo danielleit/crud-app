@@ -1,14 +1,15 @@
 <div class="dashboard-container">
-  <h1>Dashboard de Usuários</h1>
+  <h1>Dashboard de Usuários</h1>  <!-- Título principal do dashboard -->
 
   <div class="stats-cards">
+    <!-- Cartões de estatísticas -->
     <mat-card class="stat-card">
       <mat-card-content>
         <div class="stat-content">
-          <mat-icon class="stat-icon">people</mat-icon>
+          <mat-icon class="stat-icon">people</mat-icon>  <!-- Ícone que representa usuários -->
           <div class="stat-info">
-            <div class="stat-number">{{ totalUsers }}</div>
-            <div class="stat-label">Total de Usuários</div>
+            <div class="stat-number">{{ totalUsers }}</div>  <!-- Exibe o total de usuários -->
+            <div class="stat-label">Total de Usuários</div>  <!-- Rótulo "Total de Usuários" -->
           </div>
         </div>
       </mat-card-content>
@@ -17,10 +18,10 @@
     <mat-card class="stat-card">
       <mat-card-content>
         <div class="stat-content">
-          <mat-icon class="stat-icon">update</mat-icon>
+          <mat-icon class="stat-icon">update</mat-icon>  <!-- Ícone de atualização -->
           <div class="stat-info">
-            <div class="stat-number">{{ recentUsers.length }}</div>
-            <div class="stat-label">Usuários Recentes</div>
+            <div class="stat-number">{{ recentUsers.length }}</div>  <!-- Exibe a quantidade de usuários recentes -->
+            <div class="stat-label">Usuários Recentes</div>  <!-- Rótulo "Usuários Recentes" -->
           </div>
         </div>
       </mat-card-content>
@@ -28,30 +29,33 @@
   </div>
 
   <div class="recent-users-section">
+    <!-- Seção de usuários recentes -->
     <div class="section-header">
-      <h3>Usuários Recentes</h3>
+      <h3>Usuários Recentes</h3>  <!-- Título da seção de usuários recentes -->
       <button mat-raised-button color="primary" routerLink="/users">
-        <mat-icon>list</mat-icon>
-        Ver todos
+        <mat-icon>list</mat-icon>  <!-- Ícone de lista -->
+        Ver todos  <!-- Botão para ver todos os usuários -->
       </button>
     </div>
 
+    <!-- Exibe os usuários recentes, se houver -->
     <div class="recent-users-list" *ngIf="recentUsers.length > 0; else noUsers">
       <mat-card *ngFor="let user of recentUsers" class="user-card">
         <mat-card-content>
           <div class="user-info">
-            <h4>{{ user.name }}</h4>
-            <p class="user-email">{{ user.email }}</p>
-            <p class="user-phone">{{ user.phone }}</p>
+            <h4>{{ user.name }}</h4>  <!-- Exibe o nome do usuário -->
+            <p class="user-email">{{ user.email }}</p>  <!-- Exibe o e-mail do usuário -->
+            <p class="user-phone">{{ user.phone }}</p>  <!-- Exibe o telefone do usuário -->
           </div>
         </mat-card-content>
       </mat-card>
     </div>
 
+    <!-- Template alternativo exibido quando não há usuários -->
     <ng-template #noUsers>
       <div class="no-users">
-        <mat-icon>person_off</mat-icon>
-        <p>Nenhum usuário encontrado recentemente.</p>
+        <mat-icon>person_off</mat-icon>  <!-- Ícone de usuário ausente -->
+        <p>Nenhum usuário encontrado recentemente.</p>  <!-- Mensagem de ausência de usuários -->
       </div>
     </ng-template>
   </div>

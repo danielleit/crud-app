@@ -1,4 +1,5 @@
 <div class="user-list-container">
+  <!-- Cabeçalho com título e botão para criar novo usuário -->
   <div class="header-actions">
     <h2>Gerenciar Usuários</h2>
     <button mat-raised-button color="primary" (click)="openUserForm()">
@@ -7,21 +8,23 @@
     </button>
   </div>
 
+  <!-- Filtros de pesquisa e data -->
   <mat-card class="search-card">
     <mat-card-content>
       <div class="filters">
+        <!-- Campo de pesquisa -->
         <mat-form-field appearance="outline" class="search-field">
           <mat-label>Pesquisar usuários</mat-label>
           <input matInput (keyup)="applyFilter($event)" placeholder="Digite nome, email ou telefone">
           <mat-icon matSuffix>search</mat-icon>
         </mat-form-field>
 
+        <!-- Filtros de data inicial e final -->
         <div class="date-filters">
           <mat-form-field appearance="outline">
             <mat-label>Data inicial</mat-label>
             <input matInput type="date" [(ngModel)]="startDate" (change)="applyDateFilter()">
           </mat-form-field>
-
           <mat-form-field appearance="outline">
             <mat-label>Data final</mat-label>
             <input matInput type="date" [(ngModel)]="endDate" (change)="applyDateFilter()">
@@ -31,11 +34,13 @@
     </mat-card-content>
   </mat-card>
 
+  <!-- Tabela de usuários -->
   <mat-card class="table-card">
     <mat-card-content>
       <div class="table-container" *ngIf="!loading; else loadingSpinner">
         <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z2">
 
+          <!-- Colunas da tabela -->
           <ng-container matColumnDef="id">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
             <td mat-cell *matCellDef="let user">{{ user.id }}</td>
@@ -64,6 +69,7 @@
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>Ações</th>
             <td mat-cell *matCellDef="let user">
+              <!-- Botões de ação: editar e excluir -->
               <div class="action-buttons">
                 <button mat-icon-button color="primary" (click)="openUserForm(user)" matTooltip="Editar usuário">
                   <mat-icon>edit</mat-icon>
@@ -75,22 +81,26 @@
             </td>
           </ng-container>
 
+          <!-- Header e linhas da tabela -->
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
         </table>
 
+        <!-- Paginador -->
         <mat-paginator #paginator
-                    [pageSize]="10"
-                    [pageSizeOptions]="[5, 10, 20]"
-                    showFirstLastButtons>
+                       [pageSize]="10"
+                       [pageSizeOptions]="[5, 10, 20]"
+                       showFirstLastButtons>
         </mat-paginator>
 
-      <div class="no-data" *ngIf="filteredUsers.length === 0">
+        <!-- Mensagem quando não há dados -->
+        <div class="no-data" *ngIf="filteredUsers.length === 0">
           <mat-icon>search_off</mat-icon>
           <p>Nenhum usuário encontrado</p>
         </div>
       </div>
 
+      <!-- Spinner de carregamento -->
       <ng-template #loadingSpinner>
         <div class="loading-spinner">
           <mat-spinner diameter="40"></mat-spinner>
