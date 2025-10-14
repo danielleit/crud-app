@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  # ========================
+  # BANCO DE DADOS - MYSQL
+  # ========================
+  db:
+    image: mysql:8.0
+    container_name: crud-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: crud_db          # Database que será criado
+      MYSQL_USER: cruduser             # Usuário personalizado (NÃO usar root)
+      MYSQL_PASSWORD: crudpass         # Senha do usuário personalizado
+    ports:
+      - "3307:3306"               # expõe 3307 no host, 3306 no container
+    volumes:
+      - db_data:/var/lib/mysql    # persistência de dados
+    networks:
+      - app-network
+
+  # ========================
+  # BACKEND - LARAVEL (PHP)
+  # ========================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: crud-backend
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend:/var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: ${APP_KEY:-base64:SomeRandomKeyHere}  # Mais flexível
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: crud_db
+      DB_USERNAME: cruduser
+      DB_PASSWORD: crudpass
+      # Adicione estas variáveis para melhor performance
+      OPcache_ENABLE: "1"
+      OPcache_VALIDATE_TIMESTAMPS: "0"
+    networks:
+      - app-network
+
+  # ========================
+  # FRONTEND - ANGULAR
+  # ========================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: crud-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"                 # frontend acessível em http://localhost:4200
+    networks:
+      - app-network
+
+# ========================
+# RECURSOS COMPARTILHADOS
+# ========================
+volumes:
+  db_data:
+
+networks:
+  app-network:
+    driver: bridge

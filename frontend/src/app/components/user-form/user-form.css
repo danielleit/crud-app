@@ -1,0 +1,25 @@
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 400px;
+  padding: 10px 0;
+}
+
+.full-width {
+  width: 100%;
+}
+
+mat-spinner {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.mat-dialog-actions {
+  padding: 16px 0 0 0;
+  margin-bottom: 0;
+}
+
+.mat-dialog-content {
+  max-height: 65vh;
+}
