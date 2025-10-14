@@ -20,6 +20,14 @@
 .stat-card {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
 }
 
 .stat-content {
@@ -50,6 +58,13 @@
   margin-bottom: 20px;
 }
 
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
 .recent-users-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -58,6 +73,7 @@
 
 .user-card {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 12px;
 }
 
 .user-card:hover {
@@ -80,4 +96,17 @@
   color: #888;
   margin: 4px 0;
   font-size: 0.9em;
+}
+
+.no-users {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #888;
+  margin-top: 30px;
+}
+
+.no-users mat-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
 }
