@@ -1,7 +1,7 @@
-import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { MatTableModule } from '@angular/material/table';
+import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
@@ -11,15 +11,14 @@ import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ViewChild } from '@angular/core';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
 import { FormsModule } from '@angular/forms';
+
 import { UserService } from '../../services/user.service';
 import { User } from '../../models/user.model';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';  
-import { UserForm } from '../user-form/user-form'; 
+import { UserForm } from '../user-form/user-form';
 
 @Component({
   selector: 'app-user-list',
@@ -45,45 +44,58 @@ import { UserForm } from '../user-form/user-form';
   styleUrls: ['./user-list.css']
 })
 export class UserList implements OnInit, AfterViewInit { 
+  // Colunas exibidas na tabela
   displayedColumns: string[] = ['id', 'name', 'email', 'phone', 'created_at', 'actions'];
-  allUsers: User[] = []; // nova lista com todos os usuários
+
+  // Lista completa de usuários obtida do backend
+  allUsers: User[] = [];
+
+  // Lista filtrada com base em busca ou datas
   filteredUsers: User[] = [];
+
+  // DataSource da tabela Angular Material
   dataSource = new MatTableDataSource<User>();
+
+  // Estado de carregamento
   loading = false;
 
+  // Termo de busca e filtros de data
   searchTerm = '';
   startDate: string = '';
   endDate: string = '';
 
+  // Referências ao paginator e sort da tabela
   @ViewChild('paginator') paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
   constructor(
-    private userService: UserService,
-    private dialog: MatDialog,
-    private snackBar: MatSnackBar
+    private userService: UserService, // Serviço que faz requisições ao backend
+    private dialog: MatDialog,        // Serviço para abrir modais
+    private snackBar: MatSnackBar     // Serviço para mostrar mensagens rápidas
   ) {}
 
   ngOnInit(): void {
-    this.loadUsers();
+    this.loadUsers(); // Carrega os usuários quando o componente é inicializado
   }
 
   ngAfterViewInit(): void {
+    // Conecta o paginator e o sort do Angular Material à tabela
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
 
+  // Carrega os usuários do backend
   loadUsers(): void {
     this.loading = true;
     this.userService.getUsers().subscribe({
       next: (users) => {
-        this.allUsers = users;        // salva lista completa
-        this.filteredUsers = [...users]; 
-        this.dataSource.data = [...users];
+        this.allUsers = users;            // Salva a lista completa
+        this.filteredUsers = [...users];   // Inicializa lista filtrada
+        this.dataSource.data = [...users]; // Atualiza tabela
 
         this.loading = false;
 
-        // garante ligação do paginator e sort
+        // Garantir que paginator e sort estão conectados (após renderizar)
         setTimeout(() => {
           if (this.paginator) this.dataSource.paginator = this.paginator;
           if (this.sort) this.dataSource.sort = this.sort;
@@ -97,15 +109,18 @@ export class UserList implements OnInit, AfterViewInit {
     });
   }
 
+  // Aplica filtro de busca por nome, email ou telefone
   applyFilter(event: Event): void {
     this.searchTerm = (event.target as HTMLInputElement).value.trim().toLowerCase();
     this.applyFilterLogic();
   }
 
+  // Aplica filtro por datas
   applyDateFilter(): void {
     this.applyFilterLogic();
   }
 
+  // Lógica combinada de filtro (busca + datas)
   applyFilterLogic(): void {
     const filteredData = this.allUsers.filter(user => {
       const searchTerm = this.searchTerm.toLowerCase();
@@ -128,6 +143,7 @@ export class UserList implements OnInit, AfterViewInit {
     this.filteredUsers = filteredData;
     this.dataSource.data = filteredData;
 
+    // Atualiza paginator e sort após filtragem
     if (this.paginator) {
       this.dataSource.paginator = this.paginator;
       this.dataSource.paginator.firstPage();
@@ -137,16 +153,18 @@ export class UserList implements OnInit, AfterViewInit {
     }
   }
 
+  // Abre o formulário de usuário (novo ou edição)
   openUserForm(user?: User): void {
     const dialogRef = this.dialog.open(UserForm, { 
       width: '500px', 
       data: user || null 
     });
     dialogRef.afterClosed().subscribe(result => { 
-      if (result) this.loadUsers(); 
+      if (result) this.loadUsers(); // Recarrega lista se houver alteração
     });
   }
 
+  // Abre diálogo de confirmação e exclui usuário
   deleteUser(user: User): void {
     const dialogRef = this.dialog.open(ConfirmDialog, {
       width: '350px',
@@ -171,6 +189,7 @@ export class UserList implements OnInit, AfterViewInit {
     });
   }
 
+  // Formata data para pt-BR
   formatDate(dateString: string): string {
     return new Date(dateString).toLocaleDateString('pt-BR');
   }

@@ -19,15 +19,29 @@ import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/materia
   `
 })
 export class ConfirmDialog {
+  
+  /**
+   * Construtor do componente de diálogo de confirmação
+   * @param dialogRef - Referência para controlar o diálogo (fechar, etc.)
+   * @param data - Dados injetados contendo título e mensagem
+   */
   constructor(
     public dialogRef: MatDialogRef<ConfirmDialog>,
     @Inject(MAT_DIALOG_DATA) public data: { title: string; message: string }
   ) {}
 
+  /**
+   * Método chamado quando o usuário clica em Cancelar
+   * Fecha o diálogo retornando false para indicar que a ação foi cancelada
+   */
   onNoClick(): void {
     this.dialogRef.close(false);
   }
 
+  /**
+   * Método chamado quando o usuário clica em Confirmar
+   * Fecha o diálogo retornando true para indicar que a ação foi confirmada
+   */
   onYesClick(): void {
     this.dialogRef.close(true);
   }
